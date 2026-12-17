@@ -1,3 +1,4 @@
+# src/text_chunker.py
 
 def chunk_text(text, chunk_size=500, overlap=100):
     """
@@ -28,6 +29,7 @@ def chunk_text(text, chunk_size=500, overlap=100):
         start += chunk_size - overlap
 
     return chunks
+
 
 def chunk_documents(documents, chunk_size=500, overlap=100):
 
