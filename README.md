@@ -19,6 +19,12 @@ Built from scratch in Python with Google Gemini and ChromaDB. It does not use La
 - Handling for Gemini rate limits and temporary errors (retry with backoff; daily-quota errors fail fast with a clear message)
 - Unit tests that run without calling any API, plus a small retrieval and grounding evaluation
 
+## 🚀 Live Demo
+
+**Try the Document Intelligence RAG Assistant:** [Open Live Demo](https://lnkd.in/p/gTfxMU_U)
+Upload a PDF, ask questions in natural language, and explore document-grounded answers with source file and page citations.
+> Note: Demo availability and usage may depend on hosting and API limits.
+
 ## How it works
 
 ```mermaid
