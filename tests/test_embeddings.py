@@ -76,3 +76,38 @@ def test_query_embedding_returns_the_vector(fake_api):
 def test_empty_query_raises(fake_api, query):
     with pytest.raises(ValueError):
         embeddings.generate_query_embedding(query)
+
+def test_on_batch_receives_each_batch_as_it_completes(fake_api):
+    received = []
+
+    result = embeddings.generate_embeddings(
+        make_chunks(5), batch_size=2, pause_seconds=0,
+        on_batch=lambda batch: received.append(len(batch)),
+    )
+
+    assert received == [2, 2, 1]
+    assert len(result) == 5
+
+
+def test_on_batch_documents_include_embeddings(fake_api):
+    received = []
+
+    embeddings.generate_embeddings(
+        make_chunks(2), batch_size=2, pause_seconds=0, on_batch=received.extend
+    )
+
+    assert received[0]["embedding"] == [0.1, 0.2]
+    assert received[0]["metadata"]["chunk_index"] == 0
+
+
+def test_error_in_on_batch_stops_further_embedding(fake_api):
+    def broken_save(batch):
+        raise RuntimeError("database down")
+
+    with pytest.raises(RuntimeError):
+        embeddings.generate_embeddings(
+            make_chunks(5), batch_size=2, pause_seconds=0, on_batch=broken_save
+        )
+
+    # stopped after the first batch instead of wasting quota on the rest
+    assert fake_api["batch_sizes"] == [2]

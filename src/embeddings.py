@@ -37,7 +37,12 @@ def _embed_with_retry(contents, max_retries=6):
                 raise
 
 
-def generate_embeddings(chunks, batch_size=40, pause_seconds=25):
+def generate_embeddings(chunks, batch_size=40, pause_seconds=25, on_batch=None):
+    """Embed chunks in batches.
+
+    If on_batch is given, it is called with each batch's embedded documents
+    as soon as that batch is ready (for example, to save it to the database).
+    """
     if batch_size <= 0:
         raise ValueError("Batch size must be positive.")
 
@@ -55,12 +60,19 @@ def generate_embeddings(chunks, batch_size=40, pause_seconds=25):
 
         response = _embed_with_retry(texts)
 
+        batch_documents = []
         for chunk, emb in zip(batch, response.embeddings):
-            embedded_documents.append({
+            batch_documents.append({
                 "text": chunk["text"],
                 "metadata": chunk["metadata"],
                 "embedding": emb.values,
             })
+
+        embedded_documents.extend(batch_documents)
+
+        # hand this batch to the caller right away
+        if on_batch:
+            on_batch(batch_documents)
 
         done = min(start + batch_size, len(chunks))
         print(f"Embedded {done}/{len(chunks)} chunks")
